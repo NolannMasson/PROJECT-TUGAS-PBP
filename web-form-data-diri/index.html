@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Direktori Data Diri Mahasiswa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.min.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <h1>Direktori Data Diri</h1>
+          <p class="subtitle">Basis data SQLite lokal · Mahasiswa</p>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Navigasi aplikasi">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="form">
+          Input Data
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="directory">
+          Cari &amp; Direktori <span id="recordCount" class="count-pill">0</span>
+        </button>
+      </nav>
+    </header>
+
+    <div id="statusBanner" class="banner hidden" role="status" aria-live="polite"></div>
+
+    <main>
+      <!-- TAB 1: INPUT DATA -->
+      <section id="panel-form" class="panel active" role="tabpanel">
+        <form id="biodataForm" class="card" novalidate>
+          <div class="panel-head panel-head-row">
+            <div>
+              <h2 id="formTitle">Formulir Pendaftaran</h2>
+              <p>Field bertanda <span class="req">*</span> wajib diisi. Setelah disimpan, cari data di tab Direktori.</p>
+            </div>
+            <span id="editModeBadge" class="edit-badge hidden">Mode Edit Data</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="namaLengkap">Nama Lengkap <span class="req">*</span></label>
+              <input id="namaLengkap" name="namaLengkap" type="text" required placeholder="Contoh: Arifin Firdaus" />
+              <span class="err" data-for="namaLengkap"></span>
+            </div>
+
+            <div class="field">
+              <label for="nim">NIM <span class="req">*</span></label>
+              <input id="nim" name="nim" type="text" required inputmode="numeric" placeholder="240511030" />
+              <span class="err" data-for="nim"></span>
+            </div>
+
+            <div class="field">
+              <label for="tempatLahir">Tempat Lahir <span class="req">*</span></label>
+              <input id="tempatLahir" name="tempatLahir" type="text" required placeholder="Sumber" />
+              <span class="err" data-for="tempatLahir"></span>
+            </div>
+
+            <div class="field">
+              <label for="tanggalLahir">Tanggal Lahir <span class="req">*</span></label>
+              <input id="tanggalLahir" name="tanggalLahir" type="date" required />
+              <span class="err" data-for="tanggalLahir"></span>
+            </div>
+
+            <div class="field">
+              <span class="label-like">Jenis Kelamin <span class="req">*</span></span>
+              <div class="radio-row">
+                <label class="radio-item"><input type="radio" name="jenisKelamin" value="Laki-laki" /> Laki-laki</label>
+                <label class="radio-item"><input type="radio" name="jenisKelamin" value="Perempuan" /> Perempuan</label>
+              </div>
+              <span class="err" data-for="jenisKelamin"></span>
+            </div>
+
+            <div class="field">
+              <label for="programStudi">Program Studi <span class="req">*</span></label>
+              <select id="programStudi" name="programStudi" required>
+                <option value="">Pilih program studi</option>
+                <option value="Teknik Informatika">Teknik Informatika</option>
+                <option value="Sistem Informasi">Sistem Informasi</option>
+                <option value="Rekayasa Perangkat Lunak">Rekayasa Perangkat Lunak</option>
+                <option value="Teknik Komputer">Teknik Komputer</option>
+              </select>
+              <span class="err" data-for="programStudi"></span>
+            </div>
+
+            <div class="field">
+              <label for="email">Email <span class="req">*</span></label>
+              <input id="email" name="email" type="email" required placeholder="nama@kampus.ac.id" />
+              <span class="err" data-for="email"></span>
+            </div>
+
+            <div class="field">
+              <label for="telepon">Nomor Telepon <span class="req">*</span></label>
+              <input id="telepon" name="telepon" type="tel" required placeholder="081234567890" />
+              <span class="err" data-for="telepon"></span>
+            </div>
+
+            <div class="field span-2">
+              <label for="hobi">Hobi</label>
+              <input id="hobi" name="hobi" type="text" placeholder="Opsional, pisahkan dengan koma" />
+            </div>
+
+            <div class="field span-2">
+              <label for="alamat">Alamat <span class="req">*</span></label>
+              <textarea id="alamat" name="alamat" rows="3" required placeholder="Jalan, RT/RW, Kecamatan, Kota"></textarea>
+              <span class="err" data-for="alamat"></span>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="submit" id="btnSubmit" class="btn btn-primary">Simpan ke SQLite</button>
+            <button type="button" id="btnCancelEdit" class="btn btn-ghost hidden">Batal Edit</button>
+            <button type="button" id="btnReset" class="btn btn-ghost">Reset Form</button>
+            <button type="button" id="btnGoSearch" class="btn btn-secondary">Tampilkan &amp; Cari Data</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- TAB 2: CARI & DIREKTORI -->
+      <section id="panel-directory" class="panel" role="tabpanel">
+        <div class="card">
+          <div class="toolbar">
+            <div class="search-box">
+              <label for="searchInput" class="sr-only">Cari data mahasiswa</label>
+              <input id="searchInput" type="search" placeholder="Cari nama, NIM, email, prodi, atau kota..." />
+              <button type="button" id="btnSearch" class="btn btn-primary">Cari Data</button>
+              <button type="button" id="btnClearSearch" class="btn btn-ghost">Reset</button>
+            </div>
+            <div class="toolbar-side">
+              <button type="button" id="btnExportDb" class="btn btn-secondary">Unduh .sqlite</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>NIM</th>
+                  <th>Nama Lengkap</th>
+                  <th>Program Studi</th>
+                  <th>Email</th>
+                  <th>Telepon</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="dataTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Detail -->
+  <dialog id="detailDialog" class="dialog">
+    <div class="dialog-head">
+      <h3>Detail Data Diri</h3>
+      <button type="button" id="closeDialog" class="icon-btn" aria-label="Tutup">×</button>
+    </div>
+    <dl id="detailList" class="detail-grid"></dl>
+  </dialog>
+</body>
+</html>
